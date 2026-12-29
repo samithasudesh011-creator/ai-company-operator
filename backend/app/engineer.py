@@ -7,7 +7,7 @@ from app.agents import mask, run_agent
 from app.db import connect
 from app.llm import LLMError
 
-# ponytail: one editable file (the demo shop); let the agent pick files when there are more
+# one editable file (the demo shop); let the agent pick files when there are more
 FILE = "shop.py"
 PATH = f"backend/app/{FILE}"
 ATTEMPTS = 3

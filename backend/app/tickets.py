@@ -20,7 +20,7 @@ def create_complaint(body: Complaint, tasks: BackgroundTasks):
             "insert into tickets (title, body, customer_email) values (%s, %s, %s) returning id",
             (body.message[:80], body.message, body.email),
         ).fetchone()
-    # ponytail: in-process background task; move to the jobs table when retries matter
+    # in-process background task; move to the jobs table when retries matter
     tasks.add_task(process_ticket, ticket["id"])
     return {"ticket_id": ticket["id"]}
 

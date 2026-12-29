@@ -52,7 +52,7 @@ SUPPORT = (
     "compensation or fix date. Never invent order details; you have no access to them. " + DATA_RULE
 )
 
-# ponytail: keyword guard in English only; the Reviewer agent (Phase 5) replaces it
+# keyword guard in English only; the Reviewer agent (Phase 5) replaces it
 PROMISE = re.compile(r"refund|compensat|guarantee|discount|free of charge", re.I)
 
 
