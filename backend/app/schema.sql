@@ -27,3 +27,42 @@ create table if not exists order_items (
     quantity integer not null check (quantity > 0),
     unit_price_cents integer not null check (unit_price_cents > 0)
 );
+
+create table if not exists tickets (
+    id serial primary key,
+    title text not null,
+    customer_email text not null,
+    priority text not null default 'medium' check (priority in ('low', 'medium', 'high')),
+    status text not null default 'new' check (status in (
+        'new', 'triaged', 'fixing', 'review', 'awaiting_approval',
+        'deploying', 'resolved', 'rejected', 'failed', 'rolled_back')),
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+);
+
+alter table tickets add column if not exists body text not null default '';
+alter table tickets add column if not exists route text check (route in ('support', 'engineer', 'growth'));
+alter table tickets add column if not exists reply_draft text;
+alter table tickets add column if not exists needs_human boolean not null default false;
+alter table tickets add column if not exists claimed_at timestamptz;
+
+create table if not exists agent_runs (
+    id serial primary key,
+    ticket_id integer not null references tickets(id) on delete cascade,
+    agent text not null check (agent in ('manager', 'support')),
+    status text not null default 'running' check (status in ('running', 'ok', 'error')),
+    model text not null,
+    tokens_in integer not null default 0,
+    tokens_out integer not null default 0,
+    latency_ms integer,
+    error text,
+    created_at timestamptz not null default now()
+);
+
+create table if not exists run_steps (
+    id serial primary key,
+    run_id integer not null references agent_runs(id) on delete cascade,
+    kind text not null,
+    detail jsonb not null default '{}',
+    created_at timestamptz not null default now()
+);
