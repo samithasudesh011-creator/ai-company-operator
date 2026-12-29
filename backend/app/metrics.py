@@ -28,3 +28,21 @@ select * from o, c
 def summary():
     with connect() as conn:
         return conn.execute(SQL).fetchone()
+
+
+DAILY_SQL = """
+select to_char(d, 'YYYY-MM-DD') as day,
+    coalesce(sum(o.total_cents), 0)::bigint as revenue_cents,
+    count(o.id)::int as orders
+from generate_series(current_date - 29, current_date, interval '1 day') d
+left join orders o on o.status = 'paid'
+    and o.created_at >= d and o.created_at < d + interval '1 day'
+group by d
+order by d
+"""
+
+
+@router.get("/metrics/daily")
+def daily():
+    with connect() as conn:
+        return conn.execute(DAILY_SQL).fetchall()
