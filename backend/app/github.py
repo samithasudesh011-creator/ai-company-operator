@@ -48,7 +48,7 @@ def open_pr(ticket_id: int, path: str, source: dict, content: str, body: str) ->
 def get_pr(number: int) -> dict:
     pr = _call("GET", f"pulls/{number}")
     files = _call("GET", f"pulls/{number}/files")
-    return {"sha": pr["head"]["sha"], "merged": pr["merged"],
+    return {"sha": pr["head"]["sha"], "merged": pr["merged"], "merge_sha": pr["merge_commit_sha"],
             "files": [{"path": f["filename"], "patch": f.get("patch", "")} for f in files]}
 
 
