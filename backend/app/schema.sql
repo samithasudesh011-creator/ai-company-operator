@@ -72,3 +72,11 @@ alter table tickets add column if not exists fix_error text;
 alter table agent_runs drop constraint if exists agent_runs_agent_check;
 alter table agent_runs add constraint agent_runs_agent_check
     check (agent in ('manager', 'support', 'engineer', 'reviewer'));
+
+create table if not exists audit_log (
+    id serial primary key,
+    ticket_id integer not null references tickets(id) on delete cascade,
+    action text not null,
+    sha text not null,
+    created_at timestamptz not null default now()
+);

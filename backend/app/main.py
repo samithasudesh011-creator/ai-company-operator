@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 
+from app.approvals import router as approvals_router
 from app.metrics import router as metrics_router
 from app.shop import router as shop_router
 from app.tickets import router as tickets_router
@@ -8,6 +9,7 @@ app = FastAPI(title="AI Company Operator")
 app.include_router(shop_router)
 app.include_router(metrics_router)
 app.include_router(tickets_router)
+app.include_router(approvals_router)
 
 
 @app.get("/health")

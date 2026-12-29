@@ -1,4 +1,4 @@
-"""The only GitHub actions the Engineer has: read a file, open a PR. There is no merge here."""
+"""GitHub calls. The Engineer only reads and opens PRs; merge/close are for approvals.py only."""
 import base64
 import os
 import time
@@ -43,3 +43,19 @@ def open_pr(ticket_id: int, path: str, source: dict, content: str, body: str) ->
     pr = _call("POST", "pulls", json={
         "title": title, "head": branch, "base": "main", "body": body})
     return pr["html_url"]
+
+
+def get_pr(number: int) -> dict:
+    pr = _call("GET", f"pulls/{number}")
+    files = _call("GET", f"pulls/{number}/files")
+    return {"sha": pr["head"]["sha"], "merged": pr["merged"],
+            "files": [{"path": f["filename"], "patch": f.get("patch", "")} for f in files]}
+
+
+def merge_pr(number: int, sha: str):
+    # GitHub refuses the merge if the PR changed after the admin saw this sha
+    _call("PUT", f"pulls/{number}/merge", json={"sha": sha})
+
+
+def close_pr(number: int):
+    _call("PATCH", f"pulls/{number}", json={"state": "closed"})
