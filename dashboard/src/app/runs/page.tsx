@@ -30,36 +30,37 @@ async function getRuns(): Promise<Run[] | null> {
 async function Runs() {
   await connection();
   const runs = await getRuns();
-  if (!runs) return <p role="alert">⚠ Could not load runs. Check that the backend is running.</p>;
+  if (!runs) return <p role="alert">⚠ Could not load agent runs. Check that the backend is running.</p>;
   if (!runs.length) return <p className="text-muted">No agent runs yet.</p>;
-  return (
-    <div className="flex flex-col gap-2">
-      {runs.map((r) => (
-        <details key={r.id} className="rounded-xl border border-line bg-surface p-4 text-sm">
-          <summary className="cursor-pointer">
-            {STATUS[r.status]} · {r.agent} · ticket #{r.ticket_id}
-            <span className="text-muted">
-              {" "}· {r.tokens_in} in / {r.tokens_out} out tokens · {r.latency_ms ?? "–"} ms · {r.model}
-            </span>
-          </summary>
-          {r.steps.map((s, i) => (
-            <div key={i} className="mt-3">
-              <p className="text-xs text-muted">{s.kind}</p>
-              <pre className="overflow-x-auto text-xs whitespace-pre-wrap">
-                {JSON.stringify(s.detail, null, 2)}
-              </pre>
-            </div>
-          ))}
-        </details>
+  return runs.map((r) => (
+    <details key={r.id} className="rounded-xl border border-line bg-surface p-4">
+      <summary className="cursor-pointer text-sm">
+        <span className="font-medium capitalize">{r.agent}</span> · ticket #{r.ticket_id} · {STATUS[r.status]}
+        <span className="text-muted">
+          {" "}· {r.latency_ms === null ? "–" : `${(r.latency_ms / 1000).toFixed(1)} s`} · {r.tokens_in} in /{" "}
+          {r.tokens_out} out · {r.model}
+        </span>
+      </summary>
+      {r.error && <p role="alert" className="mt-2 text-sm">⚠ {r.error}</p>}
+      {r.steps.map((s, i) => (
+        <div key={i} className="mt-3">
+          <p className="text-xs text-muted">{s.kind}</p>
+          <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-lg border border-line p-3 text-xs">
+            {JSON.stringify(s.detail, null, 2)}
+          </pre>
+        </div>
       ))}
-    </div>
-  );
+    </details>
+  ));
 }
 
 export default function Page() {
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Agent Runs</h1>
+    <div className="flex flex-col gap-3">
+      <div>
+        <h1 className="text-2xl font-semibold">Agent Runs</h1>
+        <p className="text-sm text-muted">Latest 50 runs. Select a run to see its steps.</p>
+      </div>
       <Suspense fallback={<p className="animate-pulse text-muted">Loading runs…</p>}>
         <Runs />
       </Suspense>
