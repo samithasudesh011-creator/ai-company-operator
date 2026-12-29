@@ -26,6 +26,8 @@ type Ticket = {
   route: string | null;
   reply_draft: string | null;
   needs_human: boolean;
+  pr_url: string | null;
+  fix_error: string | null;
 };
 
 async function getTickets(): Promise<Ticket[] | null> {
@@ -60,6 +62,12 @@ async function Board() {
                     {t.route && ` · → ${t.route}`}
                   </p>
                   {t.needs_human && <p className="mt-1 text-xs">⚠ Needs human check</p>}
+                  {t.pr_url && (
+                    <a href={t.pr_url} target="_blank" rel="noreferrer" className="mt-1 block text-xs text-accent">
+                      View pull request
+                    </a>
+                  )}
+                  {t.fix_error && <p className="mt-1 text-xs">⚠ {t.fix_error}</p>}
                   {t.reply_draft && (
                     <details className="mt-2 text-xs">
                       <summary className="cursor-pointer text-accent">Reply draft</summary>

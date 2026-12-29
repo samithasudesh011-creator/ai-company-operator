@@ -26,7 +26,7 @@ def generate(system: str, user: str, schema: dict) -> tuple[dict, int, int]:
         "generationConfig": {
             "responseMimeType": "application/json",
             "responseSchema": schema,
-            "maxOutputTokens": 2048,
+            "maxOutputTokens": 8192,
         },
     }
     for attempt in (1, 2):

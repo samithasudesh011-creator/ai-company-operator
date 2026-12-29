@@ -66,3 +66,9 @@ create table if not exists run_steps (
     detail jsonb not null default '{}',
     created_at timestamptz not null default now()
 );
+
+alter table tickets add column if not exists pr_url text;
+alter table tickets add column if not exists fix_error text;
+alter table agent_runs drop constraint if exists agent_runs_agent_check;
+alter table agent_runs add constraint agent_runs_agent_check
+    check (agent in ('manager', 'support', 'engineer'));

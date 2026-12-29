@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 
 from app.agents import process_ticket
 from app.db import connect
+from app.engineer import claim, fix_ticket
 
 router = APIRouter()
 
@@ -36,11 +37,20 @@ def run_ticket(ticket_id: int, tasks: BackgroundTasks):
     return {"ticket_id": ticket_id}
 
 
+@router.post("/tickets/{ticket_id}/fix", status_code=202)
+def fix(ticket_id: int, tasks: BackgroundTasks):
+    ticket = claim(ticket_id)
+    if ticket is None:
+        raise HTTPException(409, "Only triaged or failed engineer tickets can be fixed")
+    tasks.add_task(fix_ticket, ticket_id, ticket)
+    return {"ticket_id": ticket_id}
+
+
 @router.get("/tickets")
 def list_tickets():
     with connect() as conn:
         return conn.execute(
-            "select id, title, priority, status, route, reply_draft, needs_human "
+            "select id, title, priority, status, route, reply_draft, needs_human, pr_url, fix_error "
             "from tickets order by created_at desc, id desc"
         ).fetchall()
 
