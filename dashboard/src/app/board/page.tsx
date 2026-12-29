@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
+import FixButton from "./fix-button";
 
 const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000";
 
@@ -68,6 +69,9 @@ async function Board() {
                     </a>
                   )}
                   {t.fix_error && <p className="mt-1 text-xs">⚠ {t.fix_error}</p>}
+                  {t.route === "engineer" && (t.status === "triaged" || t.status === "failed") && (
+                    <FixButton id={t.id} />
+                  )}
                   {t.reply_draft && (
                     <details className="mt-2 text-xs">
                       <summary className="cursor-pointer text-accent">Reply draft</summary>
