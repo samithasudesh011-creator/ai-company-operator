@@ -71,7 +71,8 @@ alter table tickets add column if not exists pr_url text;
 alter table tickets add column if not exists fix_error text;
 alter table agent_runs drop constraint if exists agent_runs_agent_check;
 alter table agent_runs add constraint agent_runs_agent_check
-    check (agent in ('manager', 'support', 'engineer', 'reviewer'));
+    check (agent in ('manager', 'support', 'engineer', 'reviewer', 'growth'));
+alter table agent_runs alter column ticket_id drop not null;  -- growth runs have no ticket
 
 create table if not exists audit_log (
     id serial primary key,
@@ -87,5 +88,18 @@ create table if not exists memories (
     content text not null,
     verified boolean not null default true,
     expires_at timestamptz not null default now() + interval '180 days',
+    created_at timestamptz not null default now()
+);
+
+create table if not exists experiments (
+    id serial primary key,
+    title text not null,
+    hypothesis text not null,
+    action text not null,
+    metric text not null check (metric in ('orders', 'revenue', 'customers')),
+    success_criteria text not null,
+    evidence text not null,
+    metrics jsonb not null,
+    status text not null default 'proposed' check (status in ('proposed', 'approved', 'rejected')),
     created_at timestamptz not null default now()
 );

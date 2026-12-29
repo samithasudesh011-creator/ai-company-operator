@@ -5,7 +5,7 @@ const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000";
 
 type Run = {
   id: number;
-  ticket_id: number;
+  ticket_id: number | null;
   agent: string;
   status: string;
   model: string;
@@ -35,7 +35,7 @@ async function Runs() {
   return runs.map((r) => (
     <details key={r.id} className="rounded-xl border border-line bg-surface p-4">
       <summary className="cursor-pointer text-sm">
-        <span className="font-medium capitalize">{r.agent}</span> · ticket #{r.ticket_id} · {STATUS[r.status]}
+        <span className="font-medium capitalize">{r.agent}</span> {r.ticket_id !== null && ` · ticket #${r.ticket_id}`} · {STATUS[r.status]}
         <span className="text-muted">
           {" "}· {r.latency_ms === null ? "–" : `${(r.latency_ms / 1000).toFixed(1)} s`} · {r.tokens_in} in /{" "}
           {r.tokens_out} out · {r.model}
