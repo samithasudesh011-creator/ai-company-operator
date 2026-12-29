@@ -44,7 +44,7 @@ def checkout(body: Checkout):
             total += product["price_cents"] * item.quantity
             lines.append((item.product_id, item.quantity, product["price_cents"]))
 
-        code = body.coupon.strip().upper()
+        code = body.coupon.strip().upper() if body.coupon else ""
         discount = total * COUPONS.get(code, 0) // 100
 
         customer = conn.execute(
