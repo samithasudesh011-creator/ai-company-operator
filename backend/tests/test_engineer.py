@@ -1,6 +1,6 @@
 import pytest
 
-from app import agents, github, sandbox
+from app import agents, github, sandbox, telegram
 from app.db import connect
 from app.engineer import claim, fix_ticket
 
@@ -48,4 +48,17 @@ def test_three_failures_never_open_pr(ticket_id, monkeypatch):
     monkeypatch.setattr(github, "open_pr", lambda *a: pytest.fail("PR opened"))
     fix_ticket(ticket_id, claim(ticket_id))
     assert len(calls) == 3
-    assert row(ticket_id)["status"] == "failed"
+    assert row(ticket_id)["status"] == "failed"
+
+
+def test_approved_review_waits_for_human(ticket_id, monkeypatch):
+    sent = []
+    answers = iter([{"content": "new code", "summary": "fixed"},
+                    {"approve": True, "risk": "low", "reason": "small fix"}])
+    monkeypatch.setattr(agents, "generate", lambda *a: (next(answers), 10, 5))
+    monkeypatch.setattr(sandbox, "run_tests", lambda *a: (True, "3 passed"))
+    monkeypatch.setattr(github, "open_pr", lambda *a: "https://example.com/pr/1")
+    monkeypatch.setattr(telegram, "notify", sent.append)
+    fix_ticket(ticket_id, claim(ticket_id))
+    assert row(ticket_id)["status"] == "awaiting_approval"
+    assert len(sent) == 1
