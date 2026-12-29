@@ -13,3 +13,7 @@ with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         "select tablename from pg_tables where schemaname = 'public' order by 1"
     ).fetchall()
     print("Tables:", [r[0] for r in rows])
+
+from app.memory import remember  # noqa: E402
+
+remember()  # backfill fixes that were resolved before memory existed

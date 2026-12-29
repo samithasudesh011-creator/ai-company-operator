@@ -12,6 +12,7 @@ import httpx
 
 from app import github, telegram
 from app.db import connect
+from app.memory import remember
 
 BACKEND = Path(__file__).resolve().parents[1]
 
@@ -50,6 +51,8 @@ def _finish(ticket_id: int, status: str, note: str | None, message: str):
     with connect() as conn:
         conn.execute("update tickets set status = %s, fix_error = %s, updated_at = now() "
                      "where id = %s and status = 'deploying'", (status, note, ticket_id))
+    if status == "resolved":
+        remember()
     telegram.notify(f"Ticket #{ticket_id}: {message}")
 
 

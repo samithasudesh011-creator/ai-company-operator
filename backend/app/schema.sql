@@ -80,3 +80,12 @@ create table if not exists audit_log (
     sha text not null,
     created_at timestamptz not null default now()
 );
+
+create table if not exists memories (
+    id serial primary key,
+    ticket_id integer not null unique references tickets(id) on delete cascade,
+    content text not null,
+    verified boolean not null default true,
+    expires_at timestamptz not null default now() + interval '180 days',
+    created_at timestamptz not null default now()
+);
